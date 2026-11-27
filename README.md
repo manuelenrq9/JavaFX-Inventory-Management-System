@@ -3,6 +3,7 @@
 ## Tech Stack
 - **IDE:** IntelliJIDEA
 - **Language:** Java
+- **Build Tool:** Apache Maven
 - **UI Framework:** JavaFX (Managed via Maven)
 - **Database:** SQLite (Accessed via JDBC & DAO Pattern)
 - **Architecture:** Layered 3-Tier (Controller -> Service -> DAO -> Entity)
