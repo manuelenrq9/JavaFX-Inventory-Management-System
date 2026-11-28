@@ -7,7 +7,6 @@
 - **UI Framework:** JavaFX (Managed via Maven)
 - **Database:** SQLite (Accessed via JDBC & DAO Pattern)
 - **Architecture:** Layered 3-Tier (Controller -> Service -> DAO -> Entity)
-- **Coding AI assistant:** OpenCode
 
 ## Package Structure
 - `com.inventory.app.controllers` - JavaFX UI event handlers
