@@ -1,7 +1,6 @@
 # JavaFX Inventory Management System
 
 ## Tech Stack
-- **IDE:** IntelliJIDEA
 - **Language:** Java
 - **Build Tool:** Apache Maven
 - **UI Framework:** JavaFX (Managed via Maven)
