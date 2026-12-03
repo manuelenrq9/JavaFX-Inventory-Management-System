@@ -15,7 +15,7 @@ A robust, enterprise-grade Desktop Inventory and Invoicing application built fro
 
 The system is structured around 5 core domain entities (`User`, `Item`, `Customer`, `Invoice`, and `InvoiceItem`) with strict separation of concerns across layers.
 
-![UML Class Diagram](assets/images/uml-class-diagram.svg)
+![UML Class Diagram](assets/uml-class-diagram.svg)
 
 ---
 
