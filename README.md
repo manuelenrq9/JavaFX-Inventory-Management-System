@@ -38,3 +38,7 @@ The application uses an embedded **SQLite** database (`inventory.db`).
 1. Clone the repository:
    ```bash
    git clone [https://github.com/manuelenrq9/JavaFX-Inventory-Management-System.git](https://github.com/manuelenrq9/JavaFX-Inventory-Management-System.git)
+
+2. Build and run using Maven:
+   ```bash
+   mvn clean javafx:run
