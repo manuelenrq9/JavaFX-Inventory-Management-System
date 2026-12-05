@@ -1,4 +1,4 @@
-package com.inventory.app.services;
+package com.inventory.app.service;
 
 import com.inventory.app.dao.CustomerDAO;
 import com.inventory.app.model.Customer;

@@ -5,10 +5,10 @@ import com.inventory.app.model.Customer;
 import com.inventory.app.model.InvoiceItem;
 import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
-import com.inventory.app.services.CustomerService;
-import com.inventory.app.services.InvoiceService;
-import com.inventory.app.services.ItemService;
-import com.inventory.app.services.UserService;
+import com.inventory.app.service.CustomerService;
+import com.inventory.app.service.InvoiceService;
+import com.inventory.app.service.ItemService;
+import com.inventory.app.service.UserService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

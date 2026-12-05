@@ -21,7 +21,7 @@ The system is structured around 5 core domain entities (`User`, `Item`, `Custome
 
 ## Package Structure
 - `com.inventory.app.controllers` - JavaFX UI event handlers & screen coordinators
-- `com.inventory.app.services`    - Business logic validation & transaction orchestration
+- `service`    - Business logic validation & transaction orchestration
 - `com.inventory.app.dao`         - Database queries, JDBC mapping, and transactional safety
 - `com.inventory.app.model`       - Core domain entities & business logic rules
 
