@@ -1,0 +1,112 @@
+package com.inventory.app.ui;
+
+import com.inventory.app.model.Customer;
+import com.inventory.app.model.Item;
+import javafx.geometry.Insets;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+public class DashboardView {
+    private BorderPane root;
+
+    // Inventory Table & Controls
+    private TableView<Item> itemTable;
+    private Button addItemBtn;
+    private Button deleteItemBtn;
+
+    // Customer Table & Controls
+    private TableView<Customer> customerTable;
+    private Button addCustomerBtn;
+
+    @SuppressWarnings("unchecked")
+    public DashboardView() {
+        root = new BorderPane();
+        root.setStyle("-fx-background-color: #f8fafc;");
+
+        // Top Header Banner
+        HBox header = new HBox(15);
+        header.setPadding(new Insets(15, 20, 15, 20));
+        header.setStyle("-fx-background-color: #1e293b;");
+        Label titleLabel = new Label("Inventory & Invoicing Management System");
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;");
+        header.getChildren().add(titleLabel);
+        root.setTop(header);
+
+        // Tab Pane for Modules
+        TabPane tabPane = new TabPane();
+
+        // --- Tab 1: Inventory Management ---
+        Tab inventoryTab = new Tab("Inventory Items");
+        inventoryTab.setClosable(false);
+
+        itemTable = new TableView<>();
+        TableColumn<Item, Integer> idCol = new TableColumn<>("ID");
+        idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
+
+        TableColumn<Item, String> nameCol = new TableColumn<>("Name");
+        nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+        TableColumn<Item, Double> priceCol = new TableColumn<>("Price ($)");
+        priceCol.setCellValueFactory(new PropertyValueFactory<>("price"));
+
+        TableColumn<Item, Integer> stockCol = new TableColumn<>("Stock Qty");
+        stockCol.setCellValueFactory(new PropertyValueFactory<>("quantity"));
+
+        itemTable.getColumns().addAll(idCol, nameCol, priceCol, stockCol);
+        itemTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+
+        addItemBtn = new Button("Add New Item");
+        addItemBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white;");
+        deleteItemBtn = new Button("Delete Selected");
+        deleteItemBtn.setStyle("-fx-background-color: #dc2626; -fx-text-fill: white;");
+
+        HBox itemToolbar = new HBox(10, addItemBtn, deleteItemBtn);
+        itemToolbar.setPadding(new Insets(10, 0, 10, 0));
+
+        VBox inventoryLayout = new VBox(10, itemToolbar, itemTable);
+        inventoryLayout.setPadding(new Insets(15));
+        inventoryTab.setContent(inventoryLayout);
+
+        // --- Tab 2: Customer Management ---
+        Tab customerTab = new Tab("Customers");
+        customerTab.setClosable(false);
+
+        customerTable = new TableView<>();
+        TableColumn<Customer, Integer> custIdCol = new TableColumn<>("ID");
+        custIdCol.setCellValueFactory(new PropertyValueFactory<>("id"));
+
+        TableColumn<Customer, String> custNameCol = new TableColumn<>("Name");
+        custNameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+        TableColumn<Customer, String> custEmailCol = new TableColumn<>("Email");
+        custEmailCol.setCellValueFactory(new PropertyValueFactory<>("email"));
+
+        TableColumn<Customer, String> custPhoneCol = new TableColumn<>("Phone");
+        custPhoneCol.setCellValueFactory(new PropertyValueFactory<>("phone"));
+
+        customerTable.getColumns().addAll(custIdCol, custNameCol, custEmailCol, custPhoneCol);
+        customerTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+
+        addCustomerBtn = new Button("Add New Customer");
+        addCustomerBtn.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white;");
+
+        HBox customerToolbar = new HBox(10, addCustomerBtn);
+        customerToolbar.setPadding(new Insets(10, 0, 10, 0));
+
+        VBox customerLayout = new VBox(10, customerToolbar, customerTable);
+        customerLayout.setPadding(new Insets(15));
+        customerTab.setContent(customerLayout);
+
+        tabPane.getTabs().addAll(inventoryTab, customerTab);
+        root.setCenter(tabPane);
+    }
+
+    public BorderPane getRoot() { return root; }
+    public TableView<Item> getItemTable() { return itemTable; }
+    public TableView<Customer> getCustomerTable() { return customerTable; }
+    public Button getAddItemBtn() { return addItemBtn; }
+    public Button getAddCustomerBtn() { return addCustomerBtn; }
+}
