@@ -1,4 +1,4 @@
-package com.inventory.app.view.node;
+package com.inventory.app.view.nodes;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -6,11 +6,12 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 public class LoginView {
-    private VBox view;
-    private TextField usernameField;
-    private PasswordField passwordField;
-    private Button loginButton;
-    private Label errorLabel;
+    private final VBox view;
+    private final TextField usernameField;
+    private final PasswordField passwordField;
+    private final Button loginButton;
+    private final Button registerButton;
+    private final Label messageLabel;
 
     public LoginView() {
         view = new VBox(12);
@@ -32,15 +33,28 @@ public class LoginView {
         loginButton = new Button("Sign In");
         loginButton.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-pref-width: 250; -fx-padding: 8;");
 
-        errorLabel = new Label();
-        errorLabel.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 12px;");
+        messageLabel = new Label();
+        messageLabel.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 12px;");
 
-        view.getChildren().addAll(title, usernameField, passwordField, loginButton, errorLabel);
+        registerButton = new Button("Create an account");
+        registerButton.setStyle("-fx-background-color: transparent; -fx-text-fill: #2563eb; -fx-cursor: hand;");
+
+        view.getChildren().addAll(title, usernameField, passwordField, loginButton, messageLabel, registerButton);
     }
 
     public VBox getView() { return view; }
     public TextField getUsernameField() { return usernameField; }
     public PasswordField getPasswordField() { return passwordField; }
     public Button getLoginButton() { return loginButton; }
-    public void setErrorMessage(String msg) { errorLabel.setText(msg); }
+    public Button getRegisterButton() { return registerButton; }
+
+    public void setErrorMessage(String message) {
+        messageLabel.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 12px;");
+        messageLabel.setText(message);
+    }
+
+    public void setSuccessMessage(String message) {
+        messageLabel.setStyle("-fx-text-fill: #16a34a; -fx-font-size: 12px;");
+        messageLabel.setText(message);
+    }
 }

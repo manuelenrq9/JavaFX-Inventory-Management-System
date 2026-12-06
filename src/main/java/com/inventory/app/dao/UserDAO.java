@@ -26,8 +26,7 @@ public class UserDAO {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Error saving user: " + e.getMessage());
-            e.printStackTrace();
+            throw new IllegalStateException("Could not save user.", e);
         }
     }
 
