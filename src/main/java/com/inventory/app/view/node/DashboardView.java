@@ -1,4 +1,4 @@
-package com.inventory.app.ui;
+package com.inventory.app.view.node;
 
 import com.inventory.app.model.Customer;
 import com.inventory.app.model.Item;

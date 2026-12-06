@@ -1,5 +1,6 @@
-package com.inventory.app.ui;
+package com.inventory.app.view;
 
+import com.inventory.app.view.node.LoginView;
 import javafx.scene.layout.BorderPane;
 
 public class MainLayout {

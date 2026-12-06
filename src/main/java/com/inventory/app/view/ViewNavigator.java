@@ -1,4 +1,4 @@
-package com.inventory.app.ui;
+package com.inventory.app.view;
 
 import javafx.scene.Node;
 import javafx.scene.layout.BorderPane;

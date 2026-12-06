@@ -1,4 +1,4 @@
-package com.inventory.app.ui;
+package com.inventory.app.view.node;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

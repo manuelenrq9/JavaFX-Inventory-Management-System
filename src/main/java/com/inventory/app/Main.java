@@ -1,7 +1,7 @@
 package com.inventory.app;
 
 import com.inventory.app.dao.DatabaseConnection;
-import com.inventory.app.ui.MainLayout;
+import com.inventory.app.view.MainLayout;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
