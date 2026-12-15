@@ -1,4 +1,4 @@
-package com.inventory.app.view.nodes;
+package com.inventory.app.view.screens;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

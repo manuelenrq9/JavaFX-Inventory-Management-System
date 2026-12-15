@@ -2,8 +2,8 @@ package com.inventory.app.controller;
 
 import com.inventory.app.service.UserService;
 import com.inventory.app.view.ViewNavigator;
-import com.inventory.app.view.nodes.LoginView;
-import com.inventory.app.view.nodes.RegisterView;
+import com.inventory.app.view.screens.LoginView;
+import com.inventory.app.view.screens.RegisterView;
 
 public class RegisterController {
     private final RegisterView registerView;

@@ -4,7 +4,7 @@ import com.inventory.app.dao.DatabaseConnection;
 import com.inventory.app.controller.LoginController;
 import com.inventory.app.view.MainLayout;
 import com.inventory.app.view.ViewNavigator;
-import com.inventory.app.view.nodes.LoginView;
+import com.inventory.app.view.screens.LoginView;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;

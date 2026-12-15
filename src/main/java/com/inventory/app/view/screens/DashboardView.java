@@ -1,4 +1,4 @@
-package com.inventory.app.view.nodes;
+package com.inventory.app.view.screens;
 
 import com.inventory.app.model.Customer;
 import com.inventory.app.model.Item;

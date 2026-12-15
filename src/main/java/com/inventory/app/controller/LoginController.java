@@ -4,10 +4,10 @@ import com.inventory.app.model.User;
 import com.inventory.app.service.CustomerService;
 import com.inventory.app.service.ItemService;
 import com.inventory.app.service.UserService;
-import com.inventory.app.view.nodes.RegisterView;
+import com.inventory.app.view.screens.RegisterView;
 import com.inventory.app.view.ViewNavigator;
-import com.inventory.app.view.nodes.DashboardView;
-import com.inventory.app.view.nodes.LoginView;
+import com.inventory.app.view.screens.DashboardView;
+import com.inventory.app.view.screens.LoginView;
 
 public class LoginController {
     private final LoginView loginView;
