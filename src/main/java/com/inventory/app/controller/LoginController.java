@@ -57,7 +57,7 @@ public class LoginController {
                     .setAll(customerService.getCustomersForUser(user.getId()));
 
             System.out.println("[INFO] Login successful for: " + username);
-            new DashboardController(dashboardView).showDashboard();
+            new DashboardController(dashboardView, user).showDashboard();
         } catch (IllegalArgumentException ex) {
             loginView.setErrorMessage(ex.getMessage());
         } catch (RuntimeException ex) {
