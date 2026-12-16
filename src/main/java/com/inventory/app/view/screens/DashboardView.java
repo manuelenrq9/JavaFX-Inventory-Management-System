@@ -53,7 +53,7 @@ public class DashboardView {
         priceCol.setCellValueFactory(new PropertyValueFactory<>("price"));
 
         TableColumn<Item, Integer> stockCol = new TableColumn<>("Stock Qty");
-        stockCol.setCellValueFactory(new PropertyValueFactory<>("quantity"));
+        stockCol.setCellValueFactory(new PropertyValueFactory<>("stock"));
 
         itemTable.getColumns().addAll(idCol, nameCol, priceCol, stockCol);
         itemTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
@@ -108,5 +108,6 @@ public class DashboardView {
     public TableView<Item> getItemTable() { return itemTable; }
     public TableView<Customer> getCustomerTable() { return customerTable; }
     public Button getAddItemBtn() { return addItemBtn; }
+    public Button getDeleteItemBtn() { return deleteItemBtn; }
     public Button getAddCustomerBtn() { return addCustomerBtn; }
 }
