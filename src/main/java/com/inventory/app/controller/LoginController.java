@@ -2,7 +2,6 @@ package com.inventory.app.controller;
 
 import com.inventory.app.model.User;
 import com.inventory.app.service.CustomerService;
-import com.inventory.app.service.ItemService;
 import com.inventory.app.service.UserService;
 import com.inventory.app.view.screens.RegisterView;
 import com.inventory.app.view.ViewNavigator;
@@ -12,7 +11,6 @@ import com.inventory.app.view.screens.LoginView;
 public class LoginController {
     private final LoginView loginView;
     private final UserService userService = new UserService();
-    private final ItemService itemService = new ItemService();
     private final CustomerService customerService = new CustomerService();
 
     public LoginController(LoginView loginView) {
@@ -50,14 +48,14 @@ public class LoginController {
         try {
             User user = userService.login(username, password);
             DashboardView dashboardView = new DashboardView();
+            DashboardController dashboardController = new DashboardController(dashboardView, user);
 
-            dashboardView.getItemTable().getItems()
-                    .setAll(itemService.getItemsForUser(user.getId()));
+            dashboardController.refreshDashboard();
             dashboardView.getCustomerTable().getItems()
                     .setAll(customerService.getCustomersForUser(user.getId()));
 
             System.out.println("[INFO] Login successful for: " + username);
-            new DashboardController(dashboardView, user).showDashboard();
+            dashboardController.showDashboard();
         } catch (IllegalArgumentException ex) {
             loginView.setErrorMessage(ex.getMessage());
         } catch (RuntimeException ex) {
