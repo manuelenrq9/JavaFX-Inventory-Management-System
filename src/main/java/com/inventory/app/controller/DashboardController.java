@@ -1,10 +1,13 @@
 package com.inventory.app.controller;
 
+import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
 import com.inventory.app.service.ItemService;
 import com.inventory.app.view.ViewNavigator;
 import com.inventory.app.view.screens.AddItemView;
 import com.inventory.app.view.screens.DashboardView;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 
 public class DashboardController {
     private final DashboardView dashboardView;
@@ -19,6 +22,7 @@ public class DashboardController {
 
     private void initEvents() {
         dashboardView.getAddItemBtn().setOnAction(event -> showAddItem());
+        dashboardView.getDeleteItemBtn().setOnAction(event -> handleDeleteItem());
     }
 
     public void showDashboard() {
@@ -33,5 +37,39 @@ public class DashboardController {
     private void showAddItem() {
         AddItemView addItemView = new AddItemView();
         new AddItemController(addItemView, currentUser, this).showAddItem();
+    }
+
+    private void handleDeleteItem() {
+        Item selected = dashboardView.getItemTable().getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showAlert(Alert.AlertType.WARNING, "No item selected",
+                    "Please select an item from the table first.");
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Item");
+        confirm.setHeaderText("Delete '" + selected.getName() + "'?");
+        confirm.setContentText("This action cannot be undone.");
+
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            itemService.deleteItem(selected.getId());
+            refreshDashboard();
+        } catch (RuntimeException ex) {
+            showAlert(Alert.AlertType.ERROR, "Delete failed", ex.getMessage());
+        }
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }
