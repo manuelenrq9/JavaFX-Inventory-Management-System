@@ -1,0 +1,139 @@
+package com.inventory.app.controller;
+
+import com.inventory.app.model.Customer;
+import com.inventory.app.model.InvoiceItem;
+import com.inventory.app.model.Item;
+import com.inventory.app.model.User;
+import com.inventory.app.service.CustomerService;
+import com.inventory.app.service.InvoiceService;
+import com.inventory.app.service.ItemService;
+import com.inventory.app.view.ViewNavigator;
+import com.inventory.app.view.screens.NewInvoiceView;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class NewInvoiceController {
+    private final NewInvoiceView newInvoiceView;
+    private final User currentUser;
+    private final DashboardController dashboardController;
+    private final ItemService itemService = new ItemService();
+    private final CustomerService customerService = new CustomerService();
+    private final InvoiceService invoiceService = new InvoiceService();
+
+    public NewInvoiceController(NewInvoiceView newInvoiceView, User currentUser,
+                                DashboardController dashboardController) {
+        this.newInvoiceView = newInvoiceView;
+        this.currentUser = currentUser;
+        this.dashboardController = dashboardController;
+        initEvents();
+    }
+
+    private void initEvents() {
+        newInvoiceView.getAddLineBtn().setOnAction(event -> handleAddLine());
+        newInvoiceView.getRemoveLineBtn().setOnAction(event -> handleRemoveLine());
+        newInvoiceView.getSaveButton().setOnAction(event -> handleSave());
+        newInvoiceView.getCancelButton().setOnAction(event -> handleCancel());
+        newInvoiceView.getQuantityField().setOnAction(event -> handleAddLine());
+    }
+
+    public void showNewInvoice() {
+        List<Customer> customers = customerService.getCustomersForUser(currentUser.getId());
+        List<Item> items = itemService.getItemsForUser(currentUser.getId());
+
+        newInvoiceView.getCustomerCombo().getItems().setAll(customers);
+        newInvoiceView.getItemCombo().getItems().setAll(items);
+
+        Map<Integer, String> itemNames = new HashMap<>();
+        for (Item item : items) {
+            itemNames.put(item.getId(), item.getName());
+        }
+        newInvoiceView.setItemNames(itemNames);
+
+        ViewNavigator.loadView(newInvoiceView.getView());
+    }
+
+    private void handleAddLine() {
+        Item selectedItem = newInvoiceView.getItemCombo().getValue();
+        String qtyText = newInvoiceView.getQuantityField().getText().trim();
+
+        if (selectedItem == null) {
+            newInvoiceView.setErrorMessage("Please select an item.");
+            return;
+        }
+        if (qtyText.isEmpty()) {
+            newInvoiceView.setErrorMessage("Please enter a quantity.");
+            return;
+        }
+
+        try {
+            int quantity = Integer.parseInt(qtyText);
+
+            if (quantity <= 0) {
+                newInvoiceView.setErrorMessage("Quantity must be greater than zero.");
+                return;
+            }
+            if (quantity > selectedItem.getStock()) {
+                newInvoiceView.setErrorMessage(
+                        "Not enough stock. Available: " + selectedItem.getStock());
+                return;
+            }
+
+            InvoiceItem line = new InvoiceItem(selectedItem.getId(), quantity, selectedItem.getPrice());
+            newInvoiceView.getLineItems().add(line);
+
+            newInvoiceView.getQuantityField().clear();
+            newInvoiceView.setErrorMessage("");
+            updateTotal();
+        } catch (NumberFormatException ex) {
+            newInvoiceView.setErrorMessage("Quantity must be a valid number.");
+        }
+    }
+
+    private void handleRemoveLine() {
+        InvoiceItem selected = newInvoiceView.getLineTable().getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            newInvoiceView.getLineItems().remove(selected);
+            updateTotal();
+        }
+    }
+
+    private void handleSave() {
+        Customer selectedCustomer = newInvoiceView.getCustomerCombo().getValue();
+
+        if (selectedCustomer == null) {
+            newInvoiceView.setErrorMessage("Please select a customer.");
+            return;
+        }
+        if (newInvoiceView.getLineItems().isEmpty()) {
+            newInvoiceView.setErrorMessage("Please add at least one item to the invoice.");
+            return;
+        }
+
+        try {
+            invoiceService.createInvoice(
+                    selectedCustomer.getId(),
+                    currentUser.getId(),
+                    List.copyOf(newInvoiceView.getLineItems()));
+
+            dashboardController.refreshDashboard();
+            dashboardController.showDashboard();
+        } catch (IllegalArgumentException ex) {
+            newInvoiceView.setErrorMessage(ex.getMessage());
+        } catch (RuntimeException ex) {
+            newInvoiceView.setErrorMessage("Could not save invoice: " + ex.getMessage());
+        }
+    }
+
+    private void handleCancel() {
+        dashboardController.showDashboard();
+    }
+
+    private void updateTotal() {
+        double total = newInvoiceView.getLineItems().stream()
+                .mapToDouble(InvoiceItem::getSubtotal)
+                .sum();
+        newInvoiceView.getTotalLabel().setText(String.format("Total: $%.2f", total));
+    }
+}

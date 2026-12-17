@@ -1,6 +1,7 @@
 package com.inventory.app.view.screens;
 
 import com.inventory.app.model.Customer;
+import com.inventory.app.model.Invoice;
 import com.inventory.app.model.Item;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -9,6 +10,9 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class DashboardView {
     private BorderPane root;
@@ -25,6 +29,11 @@ public class DashboardView {
     private Button editCustomerBtn;
     private Button deleteCustomerBtn;
     private Button logoutBtn;
+
+    // Invoices Tab
+    private TableView<Invoice> invoiceTable;
+    private Button newInvoiceBtn;
+    private Map<Integer, String> customerNames = new HashMap<>();
 
     @SuppressWarnings("unchecked")
     public DashboardView() {
@@ -71,7 +80,7 @@ public class DashboardView {
         itemTable.getColumns().addAll(idCol, nameCol, priceCol, stockCol);
         itemTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
-        addItemBtn = new Button("Add New Item");
+        addItemBtn = new Button("New Item");
         addItemBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white;");
         editItemBtn = new Button("Edit Selected");
         editItemBtn.setStyle("-fx-background-color: #d97706; -fx-text-fill: white;");
@@ -105,7 +114,7 @@ public class DashboardView {
         customerTable.getColumns().addAll(custIdCol, custNameCol, custEmailCol, custPhoneCol);
         customerTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
-        addCustomerBtn = new Button("Add New Customer");
+        addCustomerBtn = new Button("New Customer");
         addCustomerBtn.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white;");
         editCustomerBtn = new Button("Edit Selected");
         editCustomerBtn.setStyle("-fx-background-color: #d97706; -fx-text-fill: white;");
@@ -119,7 +128,40 @@ public class DashboardView {
         customerLayout.setPadding(new Insets(15));
         customerTab.setContent(customerLayout);
 
-        tabPane.getTabs().addAll(inventoryTab, customerTab);
+        // --- Tab 3: Invoices ---
+        Tab invoicesTab = new Tab("Invoices");
+        invoicesTab.setClosable(false);
+
+        invoiceTable = new TableView<>();
+        TableColumn<Invoice, Integer> invIdCol = new TableColumn<>("ID");
+        invIdCol.setCellValueFactory(new PropertyValueFactory<>("id"));
+
+        TableColumn<Invoice, String> invCustomerCol = new TableColumn<>("Customer");
+        invCustomerCol.setCellValueFactory(cellData ->
+                new javafx.beans.property.SimpleStringProperty(
+                        customerNames.getOrDefault(cellData.getValue().getCustomerId(),
+                                "Customer #" + cellData.getValue().getCustomerId())));
+
+        TableColumn<Invoice, Double> invTotalCol = new TableColumn<>("Total ($)");
+        invTotalCol.setCellValueFactory(new PropertyValueFactory<>("total"));
+
+        TableColumn<Invoice, String> invDateCol = new TableColumn<>("Date");
+        invDateCol.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
+
+        invoiceTable.getColumns().addAll(invIdCol, invCustomerCol, invTotalCol, invDateCol);
+        invoiceTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+
+        newInvoiceBtn = new Button("New Invoice");
+        newInvoiceBtn.setStyle("-fx-background-color: #7c3aed; -fx-text-fill: white;");
+
+        HBox invoiceToolbar = new HBox(10, newInvoiceBtn);
+        invoiceToolbar.setPadding(new Insets(10, 0, 10, 0));
+
+        VBox invoiceLayout = new VBox(10, invoiceToolbar, invoiceTable);
+        invoiceLayout.setPadding(new Insets(15));
+        invoicesTab.setContent(invoiceLayout);
+
+        tabPane.getTabs().addAll(inventoryTab, customerTab, invoicesTab);
         root.setCenter(tabPane);
     }
 
@@ -133,4 +175,11 @@ public class DashboardView {
     public Button getEditCustomerBtn() { return editCustomerBtn; }
     public Button getDeleteCustomerBtn() { return deleteCustomerBtn; }
     public Button getLogoutBtn() { return logoutBtn; }
+    public TableView<Invoice> getInvoiceTable() { return invoiceTable; }
+    public Button getNewInvoiceBtn() { return newInvoiceBtn; }
+
+    public void setCustomerNames(Map<Integer, String> names) {
+        this.customerNames = names;
+        invoiceTable.refresh();
+    }
 }

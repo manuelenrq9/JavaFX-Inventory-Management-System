@@ -4,12 +4,17 @@ import com.inventory.app.model.Customer;
 import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
 import com.inventory.app.service.CustomerService;
+import com.inventory.app.service.InvoiceService;
 import com.inventory.app.service.ItemService;
 import com.inventory.app.view.ViewNavigator;
 import com.inventory.app.view.screens.AddCustomerView;
 import com.inventory.app.view.screens.AddItemView;
 import com.inventory.app.view.screens.DashboardView;
 import com.inventory.app.view.screens.LoginView;
+import com.inventory.app.view.screens.NewInvoiceView;
+import java.util.HashMap;
+import java.util.Map;
+
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 
@@ -18,6 +23,7 @@ public class DashboardController {
     private final User currentUser;
     private final ItemService itemService = new ItemService();
     private final CustomerService customerService = new CustomerService();
+    private final InvoiceService invoiceService = new InvoiceService();
 
     public DashboardController(DashboardView dashboardView, User currentUser) {
         this.dashboardView = dashboardView;
@@ -33,6 +39,7 @@ public class DashboardController {
         dashboardView.getAddCustomerBtn().setOnAction(event -> showAddCustomer());
         dashboardView.getEditCustomerBtn().setOnAction(event -> showEditCustomer());
         dashboardView.getDeleteCustomerBtn().setOnAction(event -> handleDeleteCustomer());
+        dashboardView.getNewInvoiceBtn().setOnAction(event -> showNewInvoice());
     }
 
     public void showDashboard() {
@@ -42,8 +49,18 @@ public class DashboardController {
     public void refreshDashboard() {
         dashboardView.getItemTable().getItems()
                 .setAll(itemService.getItemsForUser(currentUser.getId()));
-        dashboardView.getCustomerTable().getItems()
-                .setAll(customerService.getCustomersForUser(currentUser.getId()));
+
+        var customers = customerService.getCustomersForUser(currentUser.getId());
+        dashboardView.getCustomerTable().getItems().setAll(customers);
+
+        Map<Integer, String> customerNames = new HashMap<>();
+        for (Customer customer : customers) {
+            customerNames.put(customer.getId(), customer.getName());
+        }
+        dashboardView.setCustomerNames(customerNames);
+
+        dashboardView.getInvoiceTable().getItems()
+                .setAll(invoiceService.getInvoicesForUser(currentUser.getId()));
     }
 
     private void showAddItem() {
@@ -54,6 +71,11 @@ public class DashboardController {
     private void showAddCustomer() {
         AddCustomerView addCustomerView = new AddCustomerView();
         new AddCustomerController(addCustomerView, currentUser, this).showAddCustomer();
+    }
+
+    private void showNewInvoice() {
+        NewInvoiceView newInvoiceView = new NewInvoiceView();
+        new NewInvoiceController(newInvoiceView, currentUser, this).showNewInvoice();
     }
 
     private void showEditItem() {
