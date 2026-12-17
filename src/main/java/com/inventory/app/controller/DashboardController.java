@@ -1,5 +1,6 @@
 package com.inventory.app.controller;
 
+import com.inventory.app.model.Customer;
 import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
 import com.inventory.app.service.CustomerService;
@@ -29,6 +30,7 @@ public class DashboardController {
         dashboardView.getDeleteItemBtn().setOnAction(event -> handleDeleteItem());
         dashboardView.getLogoutBtn().setOnAction(event -> handleLogout());
         dashboardView.getAddCustomerBtn().setOnAction(event -> showAddCustomer());
+        dashboardView.getDeleteCustomerBtn().setOnAction(event -> handleDeleteCustomer());
     }
 
     public void showDashboard() {
@@ -72,6 +74,32 @@ public class DashboardController {
 
         try {
             itemService.deleteItem(selected.getId());
+            refreshDashboard();
+        } catch (RuntimeException ex) {
+            showAlert(Alert.AlertType.ERROR, "Delete failed", ex.getMessage());
+        }
+    }
+
+    private void handleDeleteCustomer() {
+        Customer selected = dashboardView.getCustomerTable().getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showAlert(Alert.AlertType.WARNING, "No customer selected",
+                    "Please select a customer from the table first.");
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Customer");
+        confirm.setHeaderText("Delete '" + selected.getName() + "'?");
+        confirm.setContentText("This action cannot be undone.");
+
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            customerService.deleteCustomer(selected.getId());
             refreshDashboard();
         } catch (RuntimeException ex) {
             showAlert(Alert.AlertType.ERROR, "Delete failed", ex.getMessage());

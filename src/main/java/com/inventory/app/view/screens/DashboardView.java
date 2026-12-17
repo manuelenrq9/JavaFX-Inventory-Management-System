@@ -21,6 +21,7 @@ public class DashboardView {
     // Customer Table & Controls
     private TableView<Customer> customerTable;
     private Button addCustomerBtn;
+    private Button deleteCustomerBtn;
     private Button logoutBtn;
 
     @SuppressWarnings("unchecked")
@@ -102,8 +103,10 @@ public class DashboardView {
 
         addCustomerBtn = new Button("Add New Customer");
         addCustomerBtn.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white;");
+        deleteCustomerBtn = new Button("Delete Selected");
+        deleteCustomerBtn.setStyle("-fx-background-color: #dc2626; -fx-text-fill: white;");
 
-        HBox customerToolbar = new HBox(10, addCustomerBtn);
+        HBox customerToolbar = new HBox(10, addCustomerBtn, deleteCustomerBtn);
         customerToolbar.setPadding(new Insets(10, 0, 10, 0));
 
         VBox customerLayout = new VBox(10, customerToolbar, customerTable);
@@ -120,5 +123,6 @@ public class DashboardView {
     public Button getAddItemBtn() { return addItemBtn; }
     public Button getDeleteItemBtn() { return deleteItemBtn; }
     public Button getAddCustomerBtn() { return addCustomerBtn; }
+    public Button getDeleteCustomerBtn() { return deleteCustomerBtn; }
     public Button getLogoutBtn() { return logoutBtn; }
 }
