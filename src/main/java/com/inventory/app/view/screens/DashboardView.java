@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class DashboardView {
@@ -20,6 +21,7 @@ public class DashboardView {
     // Customer Table & Controls
     private TableView<Customer> customerTable;
     private Button addCustomerBtn;
+    private Button logoutBtn;
 
     @SuppressWarnings("unchecked")
     public DashboardView() {
@@ -32,7 +34,15 @@ public class DashboardView {
         header.setStyle("-fx-background-color: #1e293b;");
         Label titleLabel = new Label("Inventory & Invoicing Management System");
         titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;");
-        header.getChildren().add(titleLabel);
+
+        logoutBtn = new Button("Logout");
+        logoutBtn.setStyle("-fx-background-color: #dc2626; -fx-text-fill: white;");
+
+        Region spacer = new Region();
+        javafx.scene.layout.HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+
+        header.getChildren().addAll(titleLabel, spacer, logoutBtn);
+        header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         root.setTop(header);
 
         // Tab Pane for Modules
@@ -110,4 +120,5 @@ public class DashboardView {
     public Button getAddItemBtn() { return addItemBtn; }
     public Button getDeleteItemBtn() { return deleteItemBtn; }
     public Button getAddCustomerBtn() { return addCustomerBtn; }
+    public Button getLogoutBtn() { return logoutBtn; }
 }

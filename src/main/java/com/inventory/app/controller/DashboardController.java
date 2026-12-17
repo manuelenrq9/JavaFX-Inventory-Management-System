@@ -6,6 +6,7 @@ import com.inventory.app.service.ItemService;
 import com.inventory.app.view.ViewNavigator;
 import com.inventory.app.view.screens.AddItemView;
 import com.inventory.app.view.screens.DashboardView;
+import com.inventory.app.view.screens.LoginView;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 
@@ -23,6 +24,7 @@ public class DashboardController {
     private void initEvents() {
         dashboardView.getAddItemBtn().setOnAction(event -> showAddItem());
         dashboardView.getDeleteItemBtn().setOnAction(event -> handleDeleteItem());
+        dashboardView.getLogoutBtn().setOnAction(event -> handleLogout());
     }
 
     public void showDashboard() {
@@ -63,6 +65,11 @@ public class DashboardController {
         } catch (RuntimeException ex) {
             showAlert(Alert.AlertType.ERROR, "Delete failed", ex.getMessage());
         }
+    }
+
+    private void handleLogout() {
+        LoginController loginController = new LoginController(new LoginView());
+        loginController.showLogin();
     }
 
     private void showAlert(Alert.AlertType type, String title, String message) {
