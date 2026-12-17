@@ -2,8 +2,10 @@ package com.inventory.app.controller;
 
 import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
+import com.inventory.app.service.CustomerService;
 import com.inventory.app.service.ItemService;
 import com.inventory.app.view.ViewNavigator;
+import com.inventory.app.view.screens.AddCustomerView;
 import com.inventory.app.view.screens.AddItemView;
 import com.inventory.app.view.screens.DashboardView;
 import com.inventory.app.view.screens.LoginView;
@@ -14,6 +16,7 @@ public class DashboardController {
     private final DashboardView dashboardView;
     private final User currentUser;
     private final ItemService itemService = new ItemService();
+    private final CustomerService customerService = new CustomerService();
 
     public DashboardController(DashboardView dashboardView, User currentUser) {
         this.dashboardView = dashboardView;
@@ -25,6 +28,7 @@ public class DashboardController {
         dashboardView.getAddItemBtn().setOnAction(event -> showAddItem());
         dashboardView.getDeleteItemBtn().setOnAction(event -> handleDeleteItem());
         dashboardView.getLogoutBtn().setOnAction(event -> handleLogout());
+        dashboardView.getAddCustomerBtn().setOnAction(event -> showAddCustomer());
     }
 
     public void showDashboard() {
@@ -34,11 +38,18 @@ public class DashboardController {
     public void refreshDashboard() {
         dashboardView.getItemTable().getItems()
                 .setAll(itemService.getItemsForUser(currentUser.getId()));
+        dashboardView.getCustomerTable().getItems()
+                .setAll(customerService.getCustomersForUser(currentUser.getId()));
     }
 
     private void showAddItem() {
         AddItemView addItemView = new AddItemView();
         new AddItemController(addItemView, currentUser, this).showAddItem();
+    }
+
+    private void showAddCustomer() {
+        AddCustomerView addCustomerView = new AddCustomerView();
+        new AddCustomerController(addCustomerView, currentUser, this).showAddCustomer();
     }
 
     private void handleDeleteItem() {

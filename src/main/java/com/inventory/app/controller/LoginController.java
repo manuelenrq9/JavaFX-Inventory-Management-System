@@ -1,7 +1,6 @@
 package com.inventory.app.controller;
 
 import com.inventory.app.model.User;
-import com.inventory.app.service.CustomerService;
 import com.inventory.app.service.UserService;
 import com.inventory.app.view.screens.RegisterView;
 import com.inventory.app.view.ViewNavigator;
@@ -11,7 +10,6 @@ import com.inventory.app.view.screens.LoginView;
 public class LoginController {
     private final LoginView loginView;
     private final UserService userService = new UserService();
-    private final CustomerService customerService = new CustomerService();
 
     public LoginController(LoginView loginView) {
         this.loginView = loginView;
@@ -51,8 +49,6 @@ public class LoginController {
             DashboardController dashboardController = new DashboardController(dashboardView, user);
 
             dashboardController.refreshDashboard();
-            dashboardView.getCustomerTable().getItems()
-                    .setAll(customerService.getCustomersForUser(user.getId()));
 
             System.out.println("[INFO] Login successful for: " + username);
             dashboardController.showDashboard();
