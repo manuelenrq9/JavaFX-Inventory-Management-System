@@ -16,11 +16,13 @@ public class DashboardView {
     // Inventory Table & Controls
     private TableView<Item> itemTable;
     private Button addItemBtn;
+    private Button editItemBtn;
     private Button deleteItemBtn;
 
     // Customer Table & Controls
     private TableView<Customer> customerTable;
     private Button addCustomerBtn;
+    private Button editCustomerBtn;
     private Button deleteCustomerBtn;
     private Button logoutBtn;
 
@@ -71,10 +73,12 @@ public class DashboardView {
 
         addItemBtn = new Button("Add New Item");
         addItemBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white;");
+        editItemBtn = new Button("Edit Selected");
+        editItemBtn.setStyle("-fx-background-color: #d97706; -fx-text-fill: white;");
         deleteItemBtn = new Button("Delete Selected");
         deleteItemBtn.setStyle("-fx-background-color: #dc2626; -fx-text-fill: white;");
 
-        HBox itemToolbar = new HBox(10, addItemBtn, deleteItemBtn);
+        HBox itemToolbar = new HBox(10, addItemBtn, editItemBtn, deleteItemBtn);
         itemToolbar.setPadding(new Insets(10, 0, 10, 0));
 
         VBox inventoryLayout = new VBox(10, itemToolbar, itemTable);
@@ -103,10 +107,12 @@ public class DashboardView {
 
         addCustomerBtn = new Button("Add New Customer");
         addCustomerBtn.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white;");
+        editCustomerBtn = new Button("Edit Selected");
+        editCustomerBtn.setStyle("-fx-background-color: #d97706; -fx-text-fill: white;");
         deleteCustomerBtn = new Button("Delete Selected");
         deleteCustomerBtn.setStyle("-fx-background-color: #dc2626; -fx-text-fill: white;");
 
-        HBox customerToolbar = new HBox(10, addCustomerBtn, deleteCustomerBtn);
+        HBox customerToolbar = new HBox(10, addCustomerBtn, editCustomerBtn, deleteCustomerBtn);
         customerToolbar.setPadding(new Insets(10, 0, 10, 0));
 
         VBox customerLayout = new VBox(10, customerToolbar, customerTable);
@@ -121,8 +127,10 @@ public class DashboardView {
     public TableView<Item> getItemTable() { return itemTable; }
     public TableView<Customer> getCustomerTable() { return customerTable; }
     public Button getAddItemBtn() { return addItemBtn; }
+    public Button getEditItemBtn() { return editItemBtn; }
     public Button getDeleteItemBtn() { return deleteItemBtn; }
     public Button getAddCustomerBtn() { return addCustomerBtn; }
+    public Button getEditCustomerBtn() { return editCustomerBtn; }
     public Button getDeleteCustomerBtn() { return deleteCustomerBtn; }
     public Button getLogoutBtn() { return logoutBtn; }
 }

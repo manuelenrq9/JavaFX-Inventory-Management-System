@@ -1,5 +1,6 @@
 package com.inventory.app.controller;
 
+import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
 import com.inventory.app.service.ItemService;
 import com.inventory.app.view.ViewNavigator;
@@ -10,13 +11,30 @@ public class AddItemController {
     private final User currentUser;
     private final DashboardController dashboardController;
     private final ItemService itemService = new ItemService();
+    private final Item itemToEdit;
 
     public AddItemController(AddItemView addItemView, User currentUser,
                              DashboardController dashboardController) {
+        this(addItemView, currentUser, dashboardController, null);
+    }
+
+    public AddItemController(AddItemView addItemView, User currentUser,
+                             DashboardController dashboardController, Item itemToEdit) {
         this.addItemView = addItemView;
         this.currentUser = currentUser;
         this.dashboardController = dashboardController;
+        this.itemToEdit = itemToEdit;
         initEvents();
+        if (itemToEdit != null) {
+            prefillForm();
+        }
+    }
+
+    private void prefillForm() {
+        addItemView.setTitle("Edit Item");
+        addItemView.getNameField().setText(itemToEdit.getName());
+        addItemView.getPriceField().setText(String.valueOf(itemToEdit.getPrice()));
+        addItemView.getStockField().setText(String.valueOf(itemToEdit.getStock()));
     }
 
     private void initEvents() {
@@ -43,7 +61,11 @@ public class AddItemController {
             double price = Double.parseDouble(priceText);
             int stock = Integer.parseInt(stockText);
 
-            itemService.addItem(name, stock, price, currentUser.getId());
+            if (itemToEdit != null) {
+                itemService.updateItem(itemToEdit.getId(), name, stock, price, currentUser.getId());
+            } else {
+                itemService.addItem(name, stock, price, currentUser.getId());
+            }
 
             dashboardController.refreshDashboard();
             dashboardController.showDashboard();

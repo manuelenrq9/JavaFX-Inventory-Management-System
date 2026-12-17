@@ -27,9 +27,11 @@ public class DashboardController {
 
     private void initEvents() {
         dashboardView.getAddItemBtn().setOnAction(event -> showAddItem());
+        dashboardView.getEditItemBtn().setOnAction(event -> showEditItem());
         dashboardView.getDeleteItemBtn().setOnAction(event -> handleDeleteItem());
         dashboardView.getLogoutBtn().setOnAction(event -> handleLogout());
         dashboardView.getAddCustomerBtn().setOnAction(event -> showAddCustomer());
+        dashboardView.getEditCustomerBtn().setOnAction(event -> showEditCustomer());
         dashboardView.getDeleteCustomerBtn().setOnAction(event -> handleDeleteCustomer());
     }
 
@@ -52,6 +54,32 @@ public class DashboardController {
     private void showAddCustomer() {
         AddCustomerView addCustomerView = new AddCustomerView();
         new AddCustomerController(addCustomerView, currentUser, this).showAddCustomer();
+    }
+
+    private void showEditItem() {
+        Item selected = dashboardView.getItemTable().getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showAlert(Alert.AlertType.WARNING, "No item selected",
+                    "Please select an item from the table first.");
+            return;
+        }
+
+        AddItemView addItemView = new AddItemView();
+        new AddItemController(addItemView, currentUser, this, selected).showAddItem();
+    }
+
+    private void showEditCustomer() {
+        Customer selected = dashboardView.getCustomerTable().getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showAlert(Alert.AlertType.WARNING, "No customer selected",
+                    "Please select a customer from the table first.");
+            return;
+        }
+
+        AddCustomerView addCustomerView = new AddCustomerView();
+        new AddCustomerController(addCustomerView, currentUser, this, selected).showAddCustomer();
     }
 
     private void handleDeleteItem() {

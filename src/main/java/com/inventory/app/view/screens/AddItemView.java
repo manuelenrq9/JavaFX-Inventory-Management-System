@@ -15,6 +15,7 @@ public class AddItemView {
     private final Button saveButton;
     private final Button cancelButton;
     private final Label messageLabel;
+    private final Label title;
 
     public AddItemView() {
         view = new VBox(12);
@@ -22,7 +23,7 @@ public class AddItemView {
         view.setPadding(new Insets(30));
         view.setStyle("-fx-background-color: #f8fafc;");
 
-        Label title = new Label("Add New Item");
+        title = new Label("Add New Item");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
 
         nameField = new TextField();
@@ -63,5 +64,9 @@ public class AddItemView {
     public void setErrorMessage(String message) {
         messageLabel.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 12px;");
         messageLabel.setText(message);
+    }
+
+    public void setTitle(String text) {
+        title.setText(text);
     }
 }
