@@ -33,6 +33,7 @@ public class DashboardView {
     // Invoices Tab
     private TableView<Invoice> invoiceTable;
     private Button newInvoiceBtn;
+    private Button invoiceDetailsBtn;
     private Map<Integer, String> customerNames = new HashMap<>();
 
     @SuppressWarnings("unchecked")
@@ -153,8 +154,10 @@ public class DashboardView {
 
         newInvoiceBtn = new Button("New Invoice");
         newInvoiceBtn.setStyle("-fx-background-color: #7c3aed; -fx-text-fill: white;");
+        invoiceDetailsBtn = new Button("View Details");
+        invoiceDetailsBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white;");
 
-        HBox invoiceToolbar = new HBox(10, newInvoiceBtn);
+        HBox invoiceToolbar = new HBox(10, newInvoiceBtn, invoiceDetailsBtn);
         invoiceToolbar.setPadding(new Insets(10, 0, 10, 0));
 
         VBox invoiceLayout = new VBox(10, invoiceToolbar, invoiceTable);
@@ -177,6 +180,7 @@ public class DashboardView {
     public Button getLogoutBtn() { return logoutBtn; }
     public TableView<Invoice> getInvoiceTable() { return invoiceTable; }
     public Button getNewInvoiceBtn() { return newInvoiceBtn; }
+    public Button getInvoiceDetailsBtn() { return invoiceDetailsBtn; }
 
     public void setCustomerNames(Map<Integer, String> names) {
         this.customerNames = names;

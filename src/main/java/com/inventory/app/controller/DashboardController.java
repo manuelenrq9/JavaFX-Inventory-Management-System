@@ -1,6 +1,7 @@
 package com.inventory.app.controller;
 
 import com.inventory.app.model.Customer;
+import com.inventory.app.model.Invoice;
 import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
 import com.inventory.app.service.CustomerService;
@@ -10,6 +11,7 @@ import com.inventory.app.view.ViewNavigator;
 import com.inventory.app.view.screens.AddCustomerView;
 import com.inventory.app.view.screens.AddItemView;
 import com.inventory.app.view.screens.DashboardView;
+import com.inventory.app.view.screens.InvoiceDetailView;
 import com.inventory.app.view.screens.LoginView;
 import com.inventory.app.view.screens.NewInvoiceView;
 import java.util.HashMap;
@@ -40,6 +42,7 @@ public class DashboardController {
         dashboardView.getEditCustomerBtn().setOnAction(event -> showEditCustomer());
         dashboardView.getDeleteCustomerBtn().setOnAction(event -> handleDeleteCustomer());
         dashboardView.getNewInvoiceBtn().setOnAction(event -> showNewInvoice());
+        dashboardView.getInvoiceDetailsBtn().setOnAction(event -> showInvoiceDetail());
     }
 
     public void showDashboard() {
@@ -76,6 +79,20 @@ public class DashboardController {
     private void showNewInvoice() {
         NewInvoiceView newInvoiceView = new NewInvoiceView();
         new NewInvoiceController(newInvoiceView, currentUser, this).showNewInvoice();
+    }
+
+    private void showInvoiceDetail() {
+        Invoice selected = dashboardView.getInvoiceTable().getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showAlert(Alert.AlertType.WARNING, "No invoice selected",
+                    "Please select an invoice from the table first.");
+            return;
+        }
+
+        InvoiceDetailView invoiceDetailView = new InvoiceDetailView();
+        new InvoiceDetailController(invoiceDetailView, selected, currentUser.getId(), this)
+                .showInvoiceDetail();
     }
 
     private void showEditItem() {
