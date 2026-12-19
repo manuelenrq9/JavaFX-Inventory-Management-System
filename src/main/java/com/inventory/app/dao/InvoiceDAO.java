@@ -4,6 +4,8 @@ import com.inventory.app.model.Invoice;
 import com.inventory.app.model.InvoiceItem;
 
 import java.sql.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +16,7 @@ public class InvoiceDAO {
      * while also automatically reducing stock levels for each purchased item.
      */
     public void save(Invoice invoice) {
-        String insertInvoiceSql = "INSERT INTO invoices (customer_id, total, user_id) VALUES (?, ?, ?)";
+        String insertInvoiceSql = "INSERT INTO invoices (customer_id, total, user_id, created_at) VALUES (?, ?, ?, ?)";
         String insertItemSql = "INSERT INTO invoice_items (invoice_id, item_id, quantity, unit_price_at_sale) VALUES (?, ?, ?, ?)";
         String updateStockSql = "UPDATE items SET stock = stock - ? WHERE id = ?";
 
@@ -29,6 +31,8 @@ public class InvoiceDAO {
                 invoiceStmt.setInt(1, invoice.getCustomerId());
                 invoiceStmt.setDouble(2, invoice.getTotal());
                 invoiceStmt.setInt(3, invoice.getUserId());
+                invoiceStmt.setString(4, LocalDateTime.now()
+                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
                 invoiceStmt.executeUpdate();
 
                 int invoiceId;
