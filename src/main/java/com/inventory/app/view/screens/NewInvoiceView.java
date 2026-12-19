@@ -28,6 +28,7 @@ public class NewInvoiceView {
     private final Button saveButton;
     private final Button cancelButton;
     private final Label messageLabel;
+    private final Label title;
     private Map<Integer, String> itemNames = new HashMap<>();
 
     @SuppressWarnings("unchecked")
@@ -37,7 +38,7 @@ public class NewInvoiceView {
         view.setPadding(new Insets(30));
         view.setStyle("-fx-background-color: #f8fafc;");
 
-        Label title = new Label("New Invoice");
+        title = new Label("New Invoice");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
 
         // Customer selection
@@ -149,6 +150,10 @@ public class NewInvoiceView {
     public Label getTotalLabel() { return totalLabel; }
     public Button getSaveButton() { return saveButton; }
     public Button getCancelButton() { return cancelButton; }
+
+    public void setTitle(String text) {
+        title.setText(text);
+    }
 
     public void setItemNames(Map<Integer, String> names) {
         this.itemNames = names;

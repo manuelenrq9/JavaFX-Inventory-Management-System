@@ -104,6 +104,84 @@ public class InvoiceDAO {
     }
 
     /**
+     * Updates an invoice's customer and line items inside an atomic transaction.
+     * Restores stock for the old items, then deducts stock for the new items.
+     * The invoice ID and creation date are preserved.
+     */
+    public void update(Invoice invoice) {
+        String updateInvoiceSql = "UPDATE invoices SET customer_id = ?, total = ? WHERE id = ?";
+        String findOldItemsSql = "SELECT item_id, quantity FROM invoice_items WHERE invoice_id = ?";
+        String restoreStockSql = "UPDATE items SET stock = stock + ? WHERE id = ?";
+        String deleteItemsSql = "DELETE FROM invoice_items WHERE invoice_id = ?";
+        String insertItemSql = "INSERT INTO invoice_items (invoice_id, item_id, quantity, unit_price_at_sale) VALUES (?, ?, ?, ?)";
+        String deductStockSql = "UPDATE items SET stock = stock - ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement updateInvoiceStmt = conn.prepareStatement(updateInvoiceSql);
+                 PreparedStatement findOldStmt = conn.prepareStatement(findOldItemsSql);
+                 PreparedStatement restoreStmt = conn.prepareStatement(restoreStockSql);
+                 PreparedStatement deleteItemsStmt = conn.prepareStatement(deleteItemsSql);
+                 PreparedStatement insertItemStmt = conn.prepareStatement(insertItemSql);
+                 PreparedStatement deductStmt = conn.prepareStatement(deductStockSql)) {
+
+                int invoiceId = invoice.getId();
+
+                // 1. Restore stock for the old line items
+                findOldStmt.setInt(1, invoiceId);
+                List<InvoiceItem> oldItems = new ArrayList<>();
+                try (ResultSet rs = findOldStmt.executeQuery()) {
+                    while (rs.next()) {
+                        oldItems.add(new InvoiceItem(
+                                0, invoiceId, rs.getInt("item_id"),
+                                rs.getInt("quantity"), 0));
+                    }
+                }
+                for (InvoiceItem oldItem : oldItems) {
+                    restoreStmt.setInt(1, oldItem.getQuantity());
+                    restoreStmt.setInt(2, oldItem.getItemId());
+                    restoreStmt.addBatch();
+                }
+                restoreStmt.executeBatch();
+
+                // 2. Replace line items
+                deleteItemsStmt.setInt(1, invoiceId);
+                deleteItemsStmt.executeUpdate();
+
+                for (InvoiceItem item : invoice.getItems()) {
+                    insertItemStmt.setInt(1, invoiceId);
+                    insertItemStmt.setInt(2, item.getItemId());
+                    insertItemStmt.setInt(3, item.getQuantity());
+                    insertItemStmt.setDouble(4, item.getUnitPriceAtSale());
+                    insertItemStmt.addBatch();
+
+                    deductStmt.setInt(1, item.getQuantity());
+                    deductStmt.setInt(2, item.getItemId());
+                    deductStmt.addBatch();
+                }
+                insertItemStmt.executeBatch();
+                deductStmt.executeBatch();
+
+                // 3. Update invoice header
+                updateInvoiceStmt.setInt(1, invoice.getCustomerId());
+                updateInvoiceStmt.setDouble(2, invoice.getTotal());
+                updateInvoiceStmt.setInt(3, invoiceId);
+                updateInvoiceStmt.executeUpdate();
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error updating invoice: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Could not update invoice: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * Deletes an invoice and its line items inside an atomic transaction,
      * while also restoring the stock levels of each purchased item.
      */

@@ -1,6 +1,7 @@
 package com.inventory.app.controller;
 
 import com.inventory.app.model.Customer;
+import com.inventory.app.model.Invoice;
 import com.inventory.app.model.InvoiceItem;
 import com.inventory.app.model.Item;
 import com.inventory.app.model.User;
@@ -21,12 +22,19 @@ public class NewInvoiceController {
     private final ItemService itemService = new ItemService();
     private final CustomerService customerService = new CustomerService();
     private final InvoiceService invoiceService = new InvoiceService();
+    private final Invoice editingInvoice;
 
     public NewInvoiceController(NewInvoiceView newInvoiceView, User currentUser,
                                 DashboardController dashboardController) {
+        this(newInvoiceView, currentUser, dashboardController, null);
+    }
+
+    public NewInvoiceController(NewInvoiceView newInvoiceView, User currentUser,
+                                DashboardController dashboardController, Invoice editingInvoice) {
         this.newInvoiceView = newInvoiceView;
         this.currentUser = currentUser;
         this.dashboardController = dashboardController;
+        this.editingInvoice = editingInvoice;
         initEvents();
     }
 
@@ -50,6 +58,16 @@ public class NewInvoiceController {
             itemNames.put(item.getId(), item.getName());
         }
         newInvoiceView.setItemNames(itemNames);
+
+        if (editingInvoice != null) {
+            newInvoiceView.setTitle("Edit Invoice #" + editingInvoice.getId());
+            customers.stream()
+                    .filter(c -> c.getId() == editingInvoice.getCustomerId())
+                    .findFirst()
+                    .ifPresent(newInvoiceView.getCustomerCombo()::setValue);
+            newInvoiceView.getLineItems().addAll(editingInvoice.getItems());
+            updateTotal();
+        }
 
         ViewNavigator.loadView(newInvoiceView.getView());
     }
@@ -112,10 +130,18 @@ public class NewInvoiceController {
         }
 
         try {
-            invoiceService.createInvoice(
-                    selectedCustomer.getId(),
-                    currentUser.getId(),
-                    List.copyOf(newInvoiceView.getLineItems()));
+            if (editingInvoice != null) {
+                invoiceService.updateInvoice(
+                        editingInvoice.getId(),
+                        selectedCustomer.getId(),
+                        currentUser.getId(),
+                        List.copyOf(newInvoiceView.getLineItems()));
+            } else {
+                invoiceService.createInvoice(
+                        selectedCustomer.getId(),
+                        currentUser.getId(),
+                        List.copyOf(newInvoiceView.getLineItems()));
+            }
 
             dashboardController.refreshDashboard();
             dashboardController.showDashboard();

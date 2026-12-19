@@ -35,6 +35,7 @@ public class DashboardView {
     private Button newInvoiceBtn;
     private Button invoiceDetailsBtn;
     private Button deleteInvoiceBtn;
+    private Button editInvoiceBtn;
     private Map<Integer, String> customerNames = new HashMap<>();
 
     @SuppressWarnings("unchecked")
@@ -159,8 +160,10 @@ public class DashboardView {
         invoiceDetailsBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white;");
         deleteInvoiceBtn = new Button("Delete Invoice");
         deleteInvoiceBtn.setStyle("-fx-background-color: #dc2626; -fx-text-fill: white;");
+        editInvoiceBtn = new Button("Edit Invoice");
+        editInvoiceBtn.setStyle("-fx-background-color: #ea580c; -fx-text-fill: white;");
 
-        HBox invoiceToolbar = new HBox(10, newInvoiceBtn, invoiceDetailsBtn, deleteInvoiceBtn);
+        HBox invoiceToolbar = new HBox(10, newInvoiceBtn, invoiceDetailsBtn, editInvoiceBtn, deleteInvoiceBtn);
         invoiceToolbar.setPadding(new Insets(10, 0, 10, 0));
 
         VBox invoiceLayout = new VBox(10, invoiceToolbar, invoiceTable);
@@ -185,6 +188,7 @@ public class DashboardView {
     public Button getNewInvoiceBtn() { return newInvoiceBtn; }
     public Button getInvoiceDetailsBtn() { return invoiceDetailsBtn; }
     public Button getDeleteInvoiceBtn() { return deleteInvoiceBtn; }
+    public Button getEditInvoiceBtn() { return editInvoiceBtn; }
 
     public void setCustomerNames(Map<Integer, String> names) {
         this.customerNames = names;

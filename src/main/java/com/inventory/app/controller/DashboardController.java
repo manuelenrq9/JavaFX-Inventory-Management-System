@@ -44,6 +44,7 @@ public class DashboardController {
         dashboardView.getNewInvoiceBtn().setOnAction(event -> showNewInvoice());
         dashboardView.getInvoiceDetailsBtn().setOnAction(event -> showInvoiceDetail());
         dashboardView.getDeleteInvoiceBtn().setOnAction(event -> handleDeleteInvoice());
+        dashboardView.getEditInvoiceBtn().setOnAction(event -> showEditInvoice());
     }
 
     public void showDashboard() {
@@ -172,6 +173,19 @@ public class DashboardController {
         } catch (RuntimeException ex) {
             showAlert(Alert.AlertType.ERROR, "Delete failed", ex.getMessage());
         }
+    }
+
+    private void showEditInvoice() {
+        Invoice selected = dashboardView.getInvoiceTable().getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showAlert(Alert.AlertType.WARNING, "No invoice selected",
+                    "Please select an invoice from the table first.");
+            return;
+        }
+
+        NewInvoiceView newInvoiceView = new NewInvoiceView();
+        new NewInvoiceController(newInvoiceView, currentUser, this, selected).showNewInvoice();
     }
 
     private void handleDeleteInvoice() {

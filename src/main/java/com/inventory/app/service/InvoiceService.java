@@ -24,6 +24,35 @@ public class InvoiceService {
             throw new IllegalArgumentException("A valid customer must be selected for the invoice.");
         }
 
+        double calculatedTotal = validateAndCalculateTotal(items);
+
+        Invoice invoice = new Invoice(customerId, calculatedTotal, userId, items);
+        invoiceDAO.save(invoice);
+    }
+
+    /**
+     * Updates an existing invoice's customer and line items.
+     */
+    public void updateInvoice(int invoiceId, int customerId, int userId, List<InvoiceItem> items) {
+        if (invoiceId <= 0) {
+            throw new IllegalArgumentException("Invalid invoice ID.");
+        }
+        if (customerId <= 0) {
+            throw new IllegalArgumentException("A valid customer must be selected for the invoice.");
+        }
+
+        double calculatedTotal = validateAndCalculateTotal(items);
+
+        Invoice invoice = new Invoice(customerId, calculatedTotal, userId, items);
+        invoice.setId(invoiceId);
+        invoiceDAO.update(invoice);
+    }
+
+    private double validateAndCalculateTotal(List<InvoiceItem> items) {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Cannot create an invoice with no items.");
+        }
+
         double calculatedTotal = 0.0;
         for (InvoiceItem item : items) {
             if (item.getQuantity() <= 0) {
@@ -34,9 +63,7 @@ public class InvoiceService {
             }
             calculatedTotal += item.getSubtotal();
         }
-
-        Invoice invoice = new Invoice(customerId, calculatedTotal, userId, items);
-        invoiceDAO.save(invoice);
+        return calculatedTotal;
     }
 
     /**
