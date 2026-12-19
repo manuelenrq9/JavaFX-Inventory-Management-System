@@ -45,4 +45,14 @@ public class InvoiceService {
     public List<Invoice> getInvoicesForUser(int userId) {
         return invoiceDAO.findByUserId(userId);
     }
+
+    /**
+     * Deletes an invoice and restores the stock of its items.
+     */
+    public void deleteInvoice(int invoiceId) {
+        if (invoiceId <= 0) {
+            throw new IllegalArgumentException("Invalid invoice ID.");
+        }
+        invoiceDAO.delete(invoiceId);
+    }
 }

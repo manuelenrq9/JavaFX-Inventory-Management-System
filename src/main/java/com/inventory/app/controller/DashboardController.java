@@ -43,6 +43,7 @@ public class DashboardController {
         dashboardView.getDeleteCustomerBtn().setOnAction(event -> handleDeleteCustomer());
         dashboardView.getNewInvoiceBtn().setOnAction(event -> showNewInvoice());
         dashboardView.getInvoiceDetailsBtn().setOnAction(event -> showInvoiceDetail());
+        dashboardView.getDeleteInvoiceBtn().setOnAction(event -> handleDeleteInvoice());
     }
 
     public void showDashboard() {
@@ -167,6 +168,32 @@ public class DashboardController {
 
         try {
             customerService.deleteCustomer(selected.getId());
+            refreshDashboard();
+        } catch (RuntimeException ex) {
+            showAlert(Alert.AlertType.ERROR, "Delete failed", ex.getMessage());
+        }
+    }
+
+    private void handleDeleteInvoice() {
+        Invoice selected = dashboardView.getInvoiceTable().getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showAlert(Alert.AlertType.WARNING, "No invoice selected",
+                    "Please select an invoice from the table first.");
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Invoice");
+        confirm.setHeaderText("Delete invoice #" + selected.getId() + "?");
+        confirm.setContentText("Stock for its items will be restored. This action cannot be undone.");
+
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            invoiceService.deleteInvoice(selected.getId());
             refreshDashboard();
         } catch (RuntimeException ex) {
             showAlert(Alert.AlertType.ERROR, "Delete failed", ex.getMessage());

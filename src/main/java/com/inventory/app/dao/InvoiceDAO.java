@@ -104,6 +104,66 @@ public class InvoiceDAO {
     }
 
     /**
+     * Deletes an invoice and its line items inside an atomic transaction,
+     * while also restoring the stock levels of each purchased item.
+     */
+    public void delete(int invoiceId) {
+        String findItemsSql = "SELECT item_id, quantity FROM invoice_items WHERE invoice_id = ?";
+        String restoreStockSql = "UPDATE items SET stock = stock + ? WHERE id = ?";
+        String deleteItemsSql = "DELETE FROM invoice_items WHERE invoice_id = ?";
+        String deleteInvoiceSql = "DELETE FROM invoices WHERE id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement findStmt = conn.prepareStatement(findItemsSql);
+                 PreparedStatement restoreStmt = conn.prepareStatement(restoreStockSql);
+                 PreparedStatement deleteItemsStmt = conn.prepareStatement(deleteItemsSql);
+                 PreparedStatement deleteInvoiceStmt = conn.prepareStatement(deleteInvoiceSql)) {
+
+                // 1. Read line items so stock can be restored
+                findStmt.setInt(1, invoiceId);
+                List<InvoiceItem> items = new ArrayList<>();
+                try (ResultSet rs = findStmt.executeQuery()) {
+                    while (rs.next()) {
+                        items.add(new InvoiceItem(
+                                0,
+                                invoiceId,
+                                rs.getInt("item_id"),
+                                rs.getInt("quantity"),
+                                0
+                        ));
+                    }
+                }
+
+                // 2. Restore stock for each item
+                for (InvoiceItem item : items) {
+                    restoreStmt.setInt(1, item.getQuantity());
+                    restoreStmt.setInt(2, item.getItemId());
+                    restoreStmt.addBatch();
+                }
+                restoreStmt.executeBatch();
+
+                // 3. Delete line items, then the invoice header
+                deleteItemsStmt.setInt(1, invoiceId);
+                deleteItemsStmt.executeUpdate();
+
+                deleteInvoiceStmt.setInt(1, invoiceId);
+                deleteInvoiceStmt.executeUpdate();
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error deleting invoice: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Could not delete invoice: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * Helper method to fetch line items for a specific invoice ID.
      */
     private List<InvoiceItem> findItemsForInvoice(int invoiceId, Connection conn) throws SQLException {
