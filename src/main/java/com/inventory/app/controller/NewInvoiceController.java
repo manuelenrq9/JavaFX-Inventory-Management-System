@@ -100,8 +100,18 @@ public class NewInvoiceController {
                 return;
             }
 
-            InvoiceItem line = new InvoiceItem(selectedItem.getId(), quantity, selectedItem.getPrice());
-            newInvoiceView.getLineItems().add(line);
+            InvoiceItem existing = newInvoiceView.getLineItems().stream()
+                    .filter(line -> line.getItemId() == selectedItem.getId())
+                    .findFirst()
+                    .orElse(null);
+
+            if (existing != null) {
+                existing.setQuantity(existing.getQuantity() + quantity);
+                newInvoiceView.getLineTable().refresh();
+            } else {
+                InvoiceItem line = new InvoiceItem(selectedItem.getId(), quantity, selectedItem.getPrice());
+                newInvoiceView.getLineItems().add(line);
+            }
 
             newInvoiceView.getQuantityField().clear();
             newInvoiceView.setErrorMessage("");
