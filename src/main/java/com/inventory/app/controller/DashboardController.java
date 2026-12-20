@@ -66,6 +66,17 @@ public class DashboardController {
 
         dashboardView.getInvoiceTable().getItems()
                 .setAll(invoiceService.getInvoicesForUser(currentUser.getId()));
+
+        var lowStockItems = itemService.getLowStockItemsForUser(currentUser.getId());
+        if (lowStockItems.isEmpty()) {
+            dashboardView.setLowStockAlert(null);
+        } else {
+            String details = lowStockItems.stream()
+                    .map(item -> item.getName() + " (" + item.getStock() + ")")
+                    .collect(java.util.stream.Collectors.joining(", "));
+            dashboardView.setLowStockAlert(
+                    "Low stock alert (threshold: " + ItemService.LOW_STOCK_THRESHOLD + "): " + details);
+        }
     }
 
     private void showAddItem() {

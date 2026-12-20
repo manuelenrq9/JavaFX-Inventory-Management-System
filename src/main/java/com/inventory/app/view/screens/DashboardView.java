@@ -29,6 +29,7 @@ public class DashboardView {
     private Button editCustomerBtn;
     private Button deleteCustomerBtn;
     private Button logoutBtn;
+    private Label lowStockLabel;
 
     // Invoices Tab
     private TableView<Invoice> invoiceTable;
@@ -93,7 +94,14 @@ public class DashboardView {
         HBox itemToolbar = new HBox(10, addItemBtn, editItemBtn, deleteItemBtn);
         itemToolbar.setPadding(new Insets(10, 0, 10, 0));
 
-        VBox inventoryLayout = new VBox(10, itemToolbar, itemTable);
+        lowStockLabel = new Label();
+        lowStockLabel.setStyle(
+                "-fx-background-color: #fef3c7; -fx-text-fill: #92400e; " +
+                "-fx-padding: 8px 12px; -fx-font-weight: bold; -fx-background-radius: 6px;");
+        lowStockLabel.setVisible(false);
+        lowStockLabel.setManaged(false);
+
+        VBox inventoryLayout = new VBox(10, itemToolbar, lowStockLabel, itemTable);
         inventoryLayout.setPadding(new Insets(15));
         inventoryTab.setContent(inventoryLayout);
 
@@ -193,5 +201,16 @@ public class DashboardView {
     public void setCustomerNames(Map<Integer, String> names) {
         this.customerNames = names;
         invoiceTable.refresh();
+    }
+
+    public void setLowStockAlert(String message) {
+        if (message == null || message.isEmpty()) {
+            lowStockLabel.setVisible(false);
+            lowStockLabel.setManaged(false);
+        } else {
+            lowStockLabel.setText(message);
+            lowStockLabel.setVisible(true);
+            lowStockLabel.setManaged(true);
+        }
     }
 }
