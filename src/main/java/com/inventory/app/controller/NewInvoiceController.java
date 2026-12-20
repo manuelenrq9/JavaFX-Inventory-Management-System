@@ -92,9 +92,11 @@ public class NewInvoiceController {
                 newInvoiceView.setErrorMessage("Quantity must be greater than zero.");
                 return;
             }
-            if (quantity > selectedItem.getStock()) {
+
+            int available = availableStockFor(selectedItem.getId(), selectedItem.getStock());
+            if (quantity > available) {
                 newInvoiceView.setErrorMessage(
-                        "Not enough stock. Available: " + selectedItem.getStock());
+                        "Not enough stock. Available: " + available);
                 return;
             }
 
@@ -107,6 +109,28 @@ public class NewInvoiceController {
         } catch (NumberFormatException ex) {
             newInvoiceView.setErrorMessage("Quantity must be a valid number.");
         }
+    }
+
+    /**
+     * Stock available for adding more of an item: current stock minus what is
+     * already on this invoice's lines. When editing, the old invoice's quantity
+     * for that item is added back since it will be restored on save.
+     */
+    private int availableStockFor(int itemId, int currentStock) {
+        int pending = newInvoiceView.getLineItems().stream()
+                .filter(line -> line.getItemId() == itemId)
+                .mapToInt(InvoiceItem::getQuantity)
+                .sum();
+
+        int restored = 0;
+        if (editingInvoice != null) {
+            restored = editingInvoice.getItems().stream()
+                    .filter(line -> line.getItemId() == itemId)
+                    .mapToInt(InvoiceItem::getQuantity)
+                    .sum();
+        }
+
+        return currentStock - pending + restored;
     }
 
     private void handleRemoveLine() {
